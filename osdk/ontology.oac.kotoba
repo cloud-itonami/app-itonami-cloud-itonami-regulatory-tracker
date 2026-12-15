@@ -1,0 +1,116 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-cloud-itonami-regulatory-tracker
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.regulatorysubmissiontracker.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-cloud-itonami-regulatory-tracker")
+  (:iri-base "https://itonami.cloud/ns/regulatory-submission-tracker#")
+
+  (class :regulatory-submission-tracker/RegulatorySubmission
+    (:extends [:kotoba/Resource])
+    (:implements [:regulatory-submission-tracker/DomainGovernedArtifact])
+    (:primary-key :regulatory-submission-tracker/entityId)
+    (:required [:regulatory-submission-tracker/entityId :regulatory-submission-tracker/submissionTitle :regulatory-submission-tracker/currentStage :regulatory-submission-tracker/regulatoryBody :regulatory-submission-tracker/submissionType :regulatory-submission-tracker/isConsequential :regulatory-submission-tracker/lastModified])
+    (:invariant "Every StageTransition must have a fromStage and toStage that are adjacent in the defined stage order; no transition may jump stages or rever")
+    (:meaning "Enforces the closed ordered-stage pipeline: draft → actor-review → submitted → agency-review → approved | rejected | withdrawn. No stage may"))
+
+  (class :regulatory-submission-tracker/StageTransition
+    (:extends [:kotoba/Resource])
+    (:implements [:regulatory-submission-tracker/DomainGovernedArtifact])
+    (:primary-key :regulatory-submission-tracker/entityId)
+    (:required [:regulatory-submission-tracker/entityId :regulatory-submission-tracker/fromStage :regulatory-submission-tracker/toStage :regulatory-submission-tracker/transitionTimestamp :regulatory-submission-tracker/requiresEvidence :regulatory-submission-tracker/transitionedBy])
+    (:invariant "If a StageTransition.toStage is submitted, approved, or rejected, then a linked FilingEvidence must exist with all three evidence fields (fi")
+    (:meaning "Guarantees that consequential transitions (into submitted, approved, or rejected) always carry human-evidence with filed-by, filing-date, an"))
+
+  (class :regulatory-submission-tracker/FilingEvidence
+    (:extends [:kotoba/Resource])
+    (:implements [:regulatory-submission-tracker/DomainGovernedArtifact])
+    (:primary-key :regulatory-submission-tracker/entityId)
+    (:required [:regulatory-submission-tracker/entityId :regulatory-submission-tracker/filedBy :regulatory-submission-tracker/filingDate :regulatory-submission-tracker/agencyReference :regulatory-submission-tracker/evidenceType :regulatory-submission-tracker/isVerified])
+    (:invariant "An AccountFreezeChain may only reference a RegulatorySubmission that has reached a terminal state (approved, rejected, or withdrawn); active")
+    (:meaning "Maintains referential integrity between account freeze chains and their triggering regulatory submissions."))
+
+  (class :regulatory-submission-tracker/RegulatoryTrack
+    (:extends [:kotoba/Resource])
+    (:implements [:regulatory-submission-tracker/DomainGovernedArtifact])
+    (:primary-key :regulatory-submission-tracker/entityId)
+    (:required [:regulatory-submission-tracker/entityId :regulatory-submission-tracker/trackName :regulatory-submission-tracker/trackDescription :regulatory-submission-tracker/isActive :regulatory-submission-tracker/createdDate])
+    (:invariant "A GovernorCheck record is immutable once created; re-invoking the same check against the same submission state must produce an identical che")
+    (:meaning "Ensures governor checks are pure functions with no side effects, consistent with the library's design as a pure function library invoked by"))
+
+  (class :regulatory-submission-tracker/AccountFreezeChain
+    (:extends [:kotoba/Resource])
+    (:implements [:regulatory-submission-tracker/DomainGovernedArtifact])
+    (:primary-key :regulatory-submission-tracker/entityId)
+    (:required [:regulatory-submission-tracker/entityId :regulatory-submission-tracker/freezeTrigger :regulatory-submission-tracker/freezeStatus :regulatory-submission-tracker/initiatedAt :regulatory-submission-tracker/expiresAt :regulatory-submission-tracker/isLifted])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A chain of account freeze events linked to regulatory decisions, as described in ADR-0002."))
+
+  (class :regulatory-submission-tracker/GovernorCheck
+    (:extends [:kotoba/Resource])
+    (:implements [:regulatory-submission-tracker/DomainGovernedArtifact])
+    (:primary-key :regulatory-submission-tracker/entityId)
+    (:required [:regulatory-submission-tracker/entityId :regulatory-submission-tracker/checkResult :regulatory-submission-tracker/invokedAt :regulatory-submission-tracker/invokingActor :regulatory-submission-tracker/isBlocking :regulatory-submission-tracker/diagnosticMessage])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A record of a governor invocation against the regulatory tracker core, capturing the check result and context."))
+
+  (relation :regulatory-submission-tracker/submissionHasStageTransitions
+    (:from :regulatory-submission-tracker/RegulatorySubmission)
+    (:to :regulatory-submission-tracker/StageTransition)
+    (:foreign-key :regulatory-submission-tracker/entityId))
+
+  (relation :regulatory-submission-tracker/stageTransitionRequiresEvidence
+    (:from :regulatory-submission-tracker/StageTransition)
+    (:to :regulatory-submission-tracker/FilingEvidence)
+    (:foreign-key :regulatory-submission-tracker/entityId))
+
+  (relation :regulatory-submission-tracker/regulatoryTrackContainsSubmissions
+    (:from :regulatory-submission-tracker/RegulatoryTrack)
+    (:to :regulatory-submission-tracker/RegulatorySubmission)
+    (:foreign-key :regulatory-submission-tracker/entityId))
+
+  (relation :regulatory-submission-tracker/regulatorySubmissionTriggersFreezeChain
+    (:from :regulatory-submission-tracker/RegulatorySubmission)
+    (:to :regulatory-submission-tracker/AccountFreezeChain)
+    (:foreign-key :regulatory-submission-tracker/entityId))
+
+  (relation :regulatory-submission-tracker/governorCheckValidatesSubmission
+    (:from :regulatory-submission-tracker/GovernorCheck)
+    (:to :regulatory-submission-tracker/RegulatorySubmission)
+    (:foreign-key :regulatory-submission-tracker/entityId))
+
+  (action :regulatory-submission-tracker/advance-submission-stage
+    (:target :regulatory-submission-tracker/RegulatorySubmission)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Advance a regulatory submission to the next stage in the pipeline, enforcing the ordered-stage chain and requiring evidence for consequential transitions."))
+
+  (action :regulatory-submission-tracker/record-filing-evidence
+    (:target :regulatory-submission-tracker/FilingEvidence)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Attach human-evidence (filed-by, filing-date, agency-reference) to a consequential stage transition. Evidence fields are never defaulted or auto-generated."))
+
+  (action :regulatory-submission-tracker/initiate-account-freeze
+    (:target :regulatory-submission-tracker/AccountFreezeChain)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Create an account freeze chain linked to a regulatory decision, following the named-tracks and freeze-chain protocol from ADR-0002."))
+
+  (action :regulatory-submission-tracker/invoke-governor-check
+    (:target :regulatory-submission-tracker/GovernorCheck)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Invoke the regulatory tracker core governor check against a submission, recording the result for the calling actor's own governor to consume."))
+
+  (action :regulatory-submission-tracker/withdraw-submission
+    (:target :regulatory-submission-tracker/RegulatorySubmission)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Withdraw a regulatory submission from the pipeline, transitioning it to the withdrawn terminal state."))
+
+)

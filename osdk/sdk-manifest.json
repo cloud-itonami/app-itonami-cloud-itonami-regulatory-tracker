@@ -1,0 +1,86 @@
+{
+  "ontologyRid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-cloud-itonami-regulato-v1",
+  "ontologyApiName": "cloudItonamiAppItonamiCloudItonamiRegulatoryTrac",
+  "ontologySha256": "440b35a2c57672ae3958038860d5b12e1b0121bfda5e7113111b0c473811c368",
+  "ontologyMetadataSha256": "7a10d527e1df1d759d6285e5c536d0ca936184e6105d9c2f10b4c416f9d393e1",
+  "sdkTreeSha256": "7b993988b0087887e04430a3704a591db10e313f3e2da4d9b169201bb16381cc",
+  "fileCount": 19,
+  "files": [
+    {
+      "path": "sdk/OntologyMetadata.ts",
+      "sha256": "485737b13576bcb4974a1b8a84e5b617fb4ff689a3f0e99e4f7350fa485b77e6"
+    },
+    {
+      "path": "sdk/index.ts",
+      "sha256": "44c8e6fc14f2a013f894692e3c810f4f8f2df7574d673c70d6877f69adc7a761"
+    },
+    {
+      "path": "sdk/ontology/actions.ts",
+      "sha256": "98c5352d7b7fabbadae896e9db27a780fe0dbec691e5eb0e50236b1ffed0380f"
+    },
+    {
+      "path": "sdk/ontology/actions/advanceSubmissionStage.ts",
+      "sha256": "e89625a63d68ba56c1c0572951cb1c2652beba6f39ecac342dd87ea7eb848042"
+    },
+    {
+      "path": "sdk/ontology/actions/initiateAccountFreeze.ts",
+      "sha256": "d14f8f808881ad84cf06edce64e54c39307cc1d3668a0b551be5a1c6a97b3788"
+    },
+    {
+      "path": "sdk/ontology/actions/invokeGovernorCheck.ts",
+      "sha256": "43ac09c217cd1bc7d2ea2f646b40928efd5532762517ccd04ca8ac3276dab871"
+    },
+    {
+      "path": "sdk/ontology/actions/recordFilingEvidence.ts",
+      "sha256": "c48d346921a816ca583fa23cceba6ff4fbd7bcc29d4222fcc4147bdae5744d81"
+    },
+    {
+      "path": "sdk/ontology/actions/withdrawSubmission.ts",
+      "sha256": "9c2baa6bc6c80498eb8a89ea918688cc3c1c8bd902c7e381f9cb0eaacba22a1f"
+    },
+    {
+      "path": "sdk/ontology/agents.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    },
+    {
+      "path": "sdk/ontology/interfaces.ts",
+      "sha256": "880015bae18831f601d8d4b2bac91a534e2cc2b1b79c6e75658dbf90cf86e3b5"
+    },
+    {
+      "path": "sdk/ontology/interfaces/DomainGovernedArtifact.ts",
+      "sha256": "2d626621e5be639f2a0bd9f5bd4242fc7df2ebdb56f646c2ce54174e43ae6c81"
+    },
+    {
+      "path": "sdk/ontology/objects.ts",
+      "sha256": "fba4609249445d852ce52a1f53bb96e606a6d3f13ecf7ccfc2e63b42f9b8d590"
+    },
+    {
+      "path": "sdk/ontology/objects/AccountFreezeChain.ts",
+      "sha256": "71dc41108df82c4618e270ae3cb136e2274462345276ff2d1788cfaf8d184247"
+    },
+    {
+      "path": "sdk/ontology/objects/FilingEvidence.ts",
+      "sha256": "af4843841be1a005cabd856d73b1a01255b9682767e511e7ee16f4046a7104d7"
+    },
+    {
+      "path": "sdk/ontology/objects/GovernorCheck.ts",
+      "sha256": "c4d7ee5bd197b6dc46749485635228231df5bb7260cbe0e36e0b52ff5d1cb561"
+    },
+    {
+      "path": "sdk/ontology/objects/RegulatorySubmission.ts",
+      "sha256": "a7e4995f1ecb434e9373ec654b77d279547040e99b0feca7b69b919042fff0cb"
+    },
+    {
+      "path": "sdk/ontology/objects/RegulatoryTrack.ts",
+      "sha256": "9941cf3e92d0a2340bcc8761f9f984cf82253af745ed997d22e15f6ca68609fb"
+    },
+    {
+      "path": "sdk/ontology/objects/StageTransition.ts",
+      "sha256": "902534b34491ab28dbeb9d76f6571fa13ce814fa05983357b6b52d5458e269c5"
+    },
+    {
+      "path": "sdk/ontology/queries.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    }
+  ]
+}
