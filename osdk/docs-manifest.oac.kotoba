@@ -1,0 +1,30 @@
+; Markdown Documentation OaC Manifest for cloud-itonami/app-itonami-cloud-itonami-regulatory-tracker
+; Metadata + SHA-256 index only (full-text-held: false, ADR-0093 safe).
+
+(ontology cloud.itonami.regulatorytracker.docs
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:authority "cloud-itonami/app-itonami-cloud-itonami-regulatory-tracker")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba"])
+  (:md-count 3)
+  (:full-text-held false)
+
+  (instance :gov/DocumentationArtifact :md/doc-1
+    (:md/path "README.md")
+    (:md/role :readme)
+    (:md/bytes 11490)
+    (:md/sha256 "53f07c3f39677f2a7b4685c3393acf0070db6ede474edaa82af6bc39f7a8f076"))
+
+  (instance :gov/DocumentationArtifact :md/doc-2
+    (:md/path "docs/adr/0001-architecture.md")
+    (:md/role :adr)
+    (:md/bytes 7311)
+    (:md/sha256 "904fe520400e905a27d7524ff3500662457191b15a0206cb6c786d3f32707146"))
+
+  (instance :gov/DocumentationArtifact :md/doc-3
+    (:md/path "docs/adr/0002-named-tracks-and-the-account-freeze-chain.md")
+    (:md/role :adr)
+    (:md/bytes 4778)
+    (:md/sha256 "a8a2b2bda9db1537ad288ac903ac4c25fbf31ad4e75b8cb1f1e2243ced314abf"))
+
+)
