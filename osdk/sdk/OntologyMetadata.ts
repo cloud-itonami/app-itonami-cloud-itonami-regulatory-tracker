@@ -1,5 +1,5 @@
 export type $ExpectedClientVersion = '2.96.0';
-export const $osdkMetadata = { extraUserAgent: '@itonami/regulatory-submission-tracker-osdk/1' };
+export const $osdkMetadata = { extraUserAgent: '@itonami/regulatory-tracker-osdk/1' };
 
 export const $ontologyRid = 'ri.ontology.main.ontology.cloud-itonami-app-itonami-cloud-itonami-regulato-v1';
 /**

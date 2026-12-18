@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,325 +34,327 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-cloud-itonami-regulatory-tracker under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.BunruiTaikeiScheme",
+  displayName: "Bunrui Taikei Scheme",
+  pluralDisplayName: "Bunrui Taikei Schemes",
+  primaryKeyPropertyApiName: "schemeId",
+  titlePropertyApiName: "schemeId",
+  properties: [
+    { apiName: "schemeId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
 
-export const objRegulatorySubmission = defineObject({
-  apiName: "RegulatorySubmission",
-  displayName: "Regulatory Submission",
-  pluralDisplayName: "Regulatory Submissions",
-  description: "A single regulatory or certification submission tracked through the full lifecycle stage chain.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
+export const objRegulatoryTrackerSchemeEntry = defineObject({
+  apiName: "RegulatoryTrackerSchemeEntry",
+  displayName: "REGULATORY-TRACKER Scheme Entry",
+  pluralDisplayName: "REGULATORY-TRACKER Scheme Entrys",
+  description: "Confirmed canonical scheme entry aligned to oac.BunruiTaikeiScheme (REGULATORY-TRACKER).",
+  primaryKeyPropertyApiName: "schemeEntryId",
+  titlePropertyApiName: "schemeEntryId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    entityId: str(),
-    submissionTitle: str(),
-    currentStage: str(),
-    regulatoryBody: str(),
-    submissionType: str(),
-    isConsequential: bool(),
-    lastModified: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    schemeEntryId: str(),
+    schemeCode: str(),
+    canonicalParentScheme: str(),
+    codebookDigest: str(),
+    revisionLabel: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objStageTransition = defineObject({
-  apiName: "StageTransition",
-  displayName: "Stage Transition",
-  pluralDisplayName: "Stage Transitions",
-  description: "A record of a single transition between pipeline stages, enforcing the ordered-stage engine constraints.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
+export const objRegulatoryTrackerConceptNode = defineObject({
+  apiName: "RegulatoryTrackerConceptNode",
+  displayName: "REGULATORY-TRACKER Concept Node",
+  pluralDisplayName: "REGULATORY-TRACKER Concept Nodes",
+  description: "Deterministic classification node implementing oac.ContentAddressedArtifact.",
+  primaryKeyPropertyApiName: "conceptNodeId",
+  titlePropertyApiName: "conceptNodeId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    entityId: str(),
-    fromStage: str(),
-    toStage: str(),
-    transitionTimestamp: ts(),
-    requiresEvidence: bool(),
-    transitionedBy: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    conceptNodeId: str(),
+    classificationCode: str(),
+    canonicalLabel: str(),
+    hierarchyDepth: int(),
+    parentConceptCode: str(),
+    schemeEntryId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objFilingEvidence = defineObject({
-  apiName: "FilingEvidence",
-  displayName: "Filing Evidence",
-  pluralDisplayName: "Filing Evidences",
-  description: "Ground-truth human-evidence record required for consequential transitions such as submission, approval, or rejection.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
+export const objRegulatoryTrackerCrosswalkEdge = defineObject({
+  apiName: "RegulatoryTrackerCrosswalkEdge",
+  displayName: "REGULATORY-TRACKER Crosswalk Edge",
+  pluralDisplayName: "REGULATORY-TRACKER Crosswalk Edges",
+  description: "Deterministic typed crosswalk link connecting REGULATORY-TRACKER concepts to external registries.",
+  primaryKeyPropertyApiName: "crosswalkEdgeId",
+  titlePropertyApiName: "crosswalkEdgeId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    entityId: str(),
-    filedBy: str(),
-    filingDate: ts(),
-    agencyReference: str(),
-    evidenceType: str(),
-    isVerified: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    crosswalkEdgeId: str(),
+    targetSchemeCode: str(),
+    targetConceptCode: str(),
+    mappingRelation: str(),
+    conceptNodeId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objRegulatoryTrack = defineObject({
-  apiName: "RegulatoryTrack",
-  displayName: "Regulatory Track",
-  pluralDisplayName: "Regulatory Tracks",
-  description: "A named track grouping related submissions under a common regulatory theme or program.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
+export const objRegulatoryTrackerReceipt = defineObject({
+  apiName: "RegulatoryTrackerReceipt",
+  displayName: "REGULATORY-TRACKER Yataverse Receipt",
+  pluralDisplayName: "REGULATORY-TRACKER Yataverse Receipts",
+  description: "Content-addressed CARv2 / B2 persistence receipt for REGULATORY-TRACKER.",
+  primaryKeyPropertyApiName: "receiptId",
+  titlePropertyApiName: "receiptId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    entityId: str(),
-    trackName: str(),
-    trackDescription: str(),
-    isActive: bool(),
-    createdDate: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    receiptId: str(),
+    rootCid: str(),
+    storageBackend: str(),
+    verifiedAt: ts(),
+    schemeEntryId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objAccountFreezeChain = defineObject({
-  apiName: "AccountFreezeChain",
-  displayName: "Account Freeze Chain",
-  pluralDisplayName: "Account Freeze Chains",
-  description: "A chain of account freeze events linked to regulatory decisions, as described in ADR-0002.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    freezeTrigger: str(),
-    freezeStatus: str(),
-    initiatedAt: ts(),
-    expiresAt: ts(),
-    isLifted: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objGovernorCheck = defineObject({
-  apiName: "GovernorCheck",
-  displayName: "Governor Check",
-  pluralDisplayName: "Governor Checks",
-  description: "A record of a governor invocation against the regulatory tracker core, capturing the check result and context.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    checkResult: str(),
-    invokedAt: ts(),
-    invokingActor: str(),
-    isBlocking: bool(),
-    diagnosticMessage: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const linkSubmissionHasStageTransitions = defineLink({
-  apiName: "submissionHasStageTransitions",
+export const linkSchemeToConceptNodes = defineLink({
+  apiName: "schemeToConceptNodes",
   one: {
-    object: objRegulatorySubmission,
+    object: objRegulatoryTrackerSchemeEntry,
     metadata: {
-      apiName: "stageTransitions",
-      displayName: "stageTransitions",
-      pluralDisplayName: "stageTransitions",
+      apiName: "conceptNodes",
+      displayName: "conceptNodes",
+      pluralDisplayName: "conceptNodes",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objStageTransition,
+    object: objRegulatoryTrackerConceptNode,
     metadata: {
-      apiName: "parentSubmission",
-      displayName: "parentSubmission",
-      pluralDisplayName: "parentSubmission",
+      apiName: "schemeEntry",
+      displayName: "schemeEntry",
+      pluralDisplayName: "schemeEntry",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "schemeEntryId",
 });
 
-export const linkStageTransitionRequiresEvidence = defineLink({
-  apiName: "stageTransitionRequiresEvidence",
+export const linkConceptToCrosswalkEdges = defineLink({
+  apiName: "conceptToCrosswalkEdges",
   one: {
-    object: objStageTransition,
+    object: objRegulatoryTrackerConceptNode,
     metadata: {
-      apiName: "requiredEvidence",
-      displayName: "requiredEvidence",
-      pluralDisplayName: "requiredEvidence",
+      apiName: "crosswalkEdges",
+      displayName: "crosswalkEdges",
+      pluralDisplayName: "crosswalkEdges",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objFilingEvidence,
+    object: objRegulatoryTrackerCrosswalkEdge,
     metadata: {
-      apiName: "supportingTransition",
-      displayName: "supportingTransition",
-      pluralDisplayName: "supportingTransition",
+      apiName: "sourceConcept",
+      displayName: "sourceConcept",
+      pluralDisplayName: "sourceConcept",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "conceptNodeId",
 });
 
-export const linkRegulatoryTrackContainsSubmissions = defineLink({
-  apiName: "regulatoryTrackContainsSubmissions",
+export const linkSchemeToReceipts = defineLink({
+  apiName: "schemeToReceipts",
   one: {
-    object: objRegulatoryTrack,
+    object: objRegulatoryTrackerSchemeEntry,
     metadata: {
-      apiName: "trackSubmissions",
-      displayName: "trackSubmissions",
-      pluralDisplayName: "trackSubmissions",
+      apiName: "persistenceReceipts",
+      displayName: "persistenceReceipts",
+      pluralDisplayName: "persistenceReceipts",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objRegulatorySubmission,
+    object: objRegulatoryTrackerReceipt,
     metadata: {
-      apiName: "parentTrack",
-      displayName: "parentTrack",
-      pluralDisplayName: "parentTrack",
+      apiName: "schemeEntry",
+      displayName: "schemeEntry",
+      pluralDisplayName: "schemeEntry",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "schemeEntryId",
 });
 
-export const linkRegulatorySubmissionTriggersFreezeChain = defineLink({
-  apiName: "regulatorySubmissionTriggersFreezeChain",
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "regulatoryTrackerToRepositoryAnchor",
   one: {
-    object: objRegulatorySubmission,
+    object: extRepositoryAnchor as unknown as ObjectType,
     metadata: {
-      apiName: "freezeChains",
-      displayName: "freezeChains",
-      pluralDisplayName: "freezeChains",
+      apiName: "regulatoryTrackerGovernedRecords",
+      displayName: "regulatoryTrackerGovernedRecords",
+      pluralDisplayName: "regulatoryTrackerGovernedRecords",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objAccountFreezeChain,
+    object: objRegulatoryTrackerSchemeEntry,
     metadata: {
-      apiName: "triggeringSubmission",
-      displayName: "triggeringSubmission",
-      pluralDisplayName: "triggeringSubmission",
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "repositoryAnchorId",
 });
 
-export const linkGovernorCheckValidatesSubmission = defineLink({
-  apiName: "governorCheckValidatesSubmission",
+export const linkToCanonicalParent = defineLink({
+  apiName: "regulatoryTrackerToCanonicalParent",
   one: {
-    object: objGovernorCheck,
+    object: extCanonicalParent as unknown as ObjectType,
     metadata: {
-      apiName: "validatedSubmissions",
-      displayName: "validatedSubmissions",
-      pluralDisplayName: "validatedSubmissions",
+      apiName: "regulatoryTrackerSchemeItems",
+      displayName: "regulatoryTrackerSchemeItems",
+      pluralDisplayName: "regulatoryTrackerSchemeItems",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objRegulatorySubmission,
+    object: objRegulatoryTrackerSchemeEntry,
     metadata: {
-      apiName: "checkedSubmission",
-      displayName: "checkedSubmission",
-      pluralDisplayName: "checkedSubmission",
+      apiName: "canonicalScheme",
+      displayName: "canonicalScheme",
+      pluralDisplayName: "canonicalScheme",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "canonicalTargetId",
 });
 
-export const actionAdvanceSubmissionStage = defineCreateObjectAction({
-  objectType: objRegulatorySubmission,
-  apiName: "advance-submission-stage",
-  displayName: "Advance Submission Stage",
-  description: "Advance a regulatory submission to the next stage in the pipeline, enforcing the ordered-stage chain and requiring evidence for consequential transitions.",
+export const actionConfirmTaxonomyScheme = defineCreateObjectAction({
+  objectType: objRegulatoryTrackerSchemeEntry,
+  apiName: "confirm-taxonomy-scheme",
+  displayName: "Confirm Taxonomy Scheme",
+  description: "Confirm REGULATORY-TRACKER scheme linkage to itonami .kotoba with VALIDATE_ONLY dry-run.",
   status: "active",
   parameterConfiguration: {
-    entityId: reqStr(),
-    submissionTitle: reqStr(),
-    currentStage: reqStr(),
-    regulatoryBody: reqStr(),
+    schemeEntryId: reqStr(),
+    schemeCode: reqStr(),
+    canonicalParentScheme: reqStr(),
+    codebookDigest: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -358,17 +363,17 @@ export const actionAdvanceSubmissionStage = defineCreateObjectAction({
   },
 });
 
-export const actionRecordFilingEvidence = defineCreateObjectAction({
-  objectType: objFilingEvidence,
-  apiName: "record-filing-evidence",
-  displayName: "Record Filing Evidence",
-  description: "Attach human-evidence (filed-by, filing-date, agency-reference) to a consequential stage transition. Evidence fields are never defaulted or auto-generated.",
+export const actionRegisterConceptNode = defineCreateObjectAction({
+  objectType: objRegulatoryTrackerConceptNode,
+  apiName: "register-concept-node",
+  displayName: "Register Concept Node",
+  description: "Deterministically register a REGULATORY-TRACKER concept node from the official codebook.",
   status: "active",
   parameterConfiguration: {
-    entityId: reqStr(),
-    filedBy: reqStr(),
-    filingDate: reqTs(),
-    agencyReference: reqStr(),
+    conceptNodeId: reqStr(),
+    classificationCode: reqStr(),
+    canonicalLabel: reqStr(),
+    hierarchyDepth: reqInt(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -377,55 +382,17 @@ export const actionRecordFilingEvidence = defineCreateObjectAction({
   },
 });
 
-export const actionInitiateAccountFreeze = defineCreateObjectAction({
-  objectType: objAccountFreezeChain,
-  apiName: "initiate-account-freeze",
-  displayName: "Initiate Account Freeze",
-  description: "Create an account freeze chain linked to a regulatory decision, following the named-tracks and freeze-chain protocol from ADR-0002.",
+export const actionRecordCrosswalkEdge = defineCreateObjectAction({
+  objectType: objRegulatoryTrackerCrosswalkEdge,
+  apiName: "record-crosswalk-edge",
+  displayName: "Record Crosswalk Edge",
+  description: "Record a verified crosswalk edge from REGULATORY-TRACKER.",
   status: "active",
   parameterConfiguration: {
-    entityId: reqStr(),
-    freezeTrigger: reqStr(),
-    freezeStatus: reqStr(),
-    initiatedAt: reqTs(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionInvokeGovernorCheck = defineCreateObjectAction({
-  objectType: objGovernorCheck,
-  apiName: "invoke-governor-check",
-  displayName: "Invoke Governor Check",
-  description: "Invoke the regulatory tracker core governor check against a submission, recording the result for the calling actor's own governor to consume.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    checkResult: reqStr(),
-    invokedAt: reqTs(),
-    invokingActor: reqStr(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionWithdrawSubmission = defineCreateObjectAction({
-  objectType: objRegulatorySubmission,
-  apiName: "withdraw-submission",
-  displayName: "Withdraw Submission",
-  description: "Withdraw a regulatory submission from the pipeline, transitioning it to the withdrawn terminal state.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    submissionTitle: reqStr(),
-    currentStage: reqStr(),
-    regulatoryBody: reqStr(),
+    crosswalkEdgeId: reqStr(),
+    targetSchemeCode: reqStr(),
+    targetConceptCode: reqStr(),
+    mappingRelation: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

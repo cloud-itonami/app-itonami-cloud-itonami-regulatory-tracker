@@ -1,10 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { StageTransition } from './StageTransition.js';
-import type { RegulatoryTrack } from './RegulatoryTrack.js';
-import type { AccountFreezeChain } from './AccountFreezeChain.js';
-import type { GovernorCheck } from './GovernorCheck.js';
+import type { RegulatoryTrackerSchemeEntry } from './RegulatoryTrackerSchemeEntry.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,30 +15,34 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace RegulatorySubmission {
+export namespace RegulatoryTrackerReceipt {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'currentStage'
     | 'egressPermitted'
-    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isConsequential'
-    | 'lastModified'
-    | 'regulatoryBody'
-    | 'submissionTitle'
-    | 'submissionType'
+    | 'ontologyVerificationState'
+    | 'receiptId'
+    | 'repositoryAnchorId'
+    | 'rootCid'
+    | 'schemeEntryId'
+    | 'storageBackend'
     | 'updatedAt'
-    | 'validationDigest';
+    | 'validationDigest'
+    | 'verifiedAt';
 
   export interface Links {
-    readonly checkedSubmission: $SingleLinkAccessor<GovernorCheck>;
-    readonly freezeChains: AccountFreezeChain.ObjectSet;
-    readonly parentTrack: $SingleLinkAccessor<RegulatoryTrack>;
-    readonly stageTransitions: StageTransition.ObjectSet;
+    readonly schemeEntry: $SingleLinkAccessor<RegulatoryTrackerSchemeEntry>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -51,21 +52,9 @@ export namespace RegulatorySubmission {
     /**
      *   property status: active
      *
-     *   display name: 'CurrentStage'
-     */
-    readonly currentStage: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'EgressPermitted'
      */
     readonly egressPermitted: $PropType['boolean'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'EntityId'
-     */
-    readonly entityId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -81,33 +70,39 @@ export namespace RegulatorySubmission {
     /**
      *   property status: active
      *
-     *   display name: 'IsConsequential'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isConsequential: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LastModified'
+     *   display name: 'ReceiptId'
      */
-    readonly lastModified: $PropType['timestamp'] | undefined;
+    readonly receiptId: $PropType['string'];
     /**
      *   property status: active
      *
-     *   display name: 'RegulatoryBody'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly regulatoryBody: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SubmissionTitle'
+     *   display name: 'RootCid'
      */
-    readonly submissionTitle: $PropType['string'] | undefined;
+    readonly rootCid: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SubmissionType'
+     *   display name: 'SchemeEntryId'
      */
-    readonly submissionType: $PropType['string'] | undefined;
+    readonly schemeEntryId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'StorageBackend'
+     */
+    readonly storageBackend: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -120,38 +115,44 @@ export namespace RegulatorySubmission {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'VerifiedAt'
+     */
+    readonly verifiedAt: $PropType['timestamp'] | undefined;
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<RegulatorySubmission, RegulatorySubmission.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<RegulatoryTrackerReceipt, RegulatoryTrackerReceipt.ObjectSet> {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof RegulatorySubmission.Props = keyof RegulatorySubmission.Props,
-  > = $Osdk.Instance<RegulatorySubmission, OPTIONS, K>;
+    K extends keyof RegulatoryTrackerReceipt.Props = keyof RegulatoryTrackerReceipt.Props,
+  > = $Osdk.Instance<RegulatoryTrackerReceipt, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof RegulatorySubmission.Props = keyof RegulatorySubmission.Props,
+    K extends keyof RegulatoryTrackerReceipt.Props = keyof RegulatoryTrackerReceipt.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface RegulatorySubmission extends $ObjectTypeDefinition {
+export interface RegulatoryTrackerReceipt extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'RegulatorySubmission';
-  primaryKeyApiName: 'entityId';
+  apiName: 'RegulatoryTrackerReceipt';
+  primaryKeyApiName: 'receiptId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: RegulatorySubmission.ObjectSet;
-    props: RegulatorySubmission.Props;
-    linksType: RegulatorySubmission.Links;
-    strictProps: RegulatorySubmission.StrictProps;
-    requiredProps: 'entityId';
-    apiName: 'RegulatorySubmission';
-    description: 'A single regulatory or certification submission tracked through the full lifecycle stage chain.';
-    displayName: 'Regulatory Submission';
+    objectSet: RegulatoryTrackerReceipt.ObjectSet;
+    props: RegulatoryTrackerReceipt.Props;
+    linksType: RegulatoryTrackerReceipt.Links;
+    strictProps: RegulatoryTrackerReceipt.StrictProps;
+    requiredProps: 'receiptId';
+    apiName: 'RegulatoryTrackerReceipt';
+    description: 'Content-addressed CARv2 / B2 persistence receipt for REGULATORY-TRACKER.';
+    displayName: 'REGULATORY-TRACKER Yataverse Receipt';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -159,21 +160,24 @@ export interface RegulatorySubmission extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      checkedSubmission: $ObjectMetadata.Link<GovernorCheck, false>;
-      freezeChains: $ObjectMetadata.Link<AccountFreezeChain, true>;
-      parentTrack: $ObjectMetadata.Link<RegulatoryTrack, false>;
-      stageTransitions: $ObjectMetadata.Link<StageTransition, true>;
+      schemeEntry: $ObjectMetadata.Link<RegulatoryTrackerSchemeEntry, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'entityId';
+    primaryKeyApiName: 'receiptId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -183,21 +187,9 @@ export interface RegulatorySubmission extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CurrentStage'
-       */
-      currentStage: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'EgressPermitted'
        */
       egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'EntityId'
-       */
-      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -213,33 +205,39 @@ export interface RegulatorySubmission extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsConsequential'
+       *   display name: 'OntologyVerificationState'
        */
-      isConsequential: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LastModified'
+       *   display name: 'ReceiptId'
        */
-      lastModified: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      receiptId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RegulatoryBody'
+       *   display name: 'RepositoryAnchorId'
        */
-      regulatoryBody: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SubmissionTitle'
+       *   display name: 'RootCid'
        */
-      submissionTitle: $PropertyDef<'string', 'nullable', 'single'>;
+      rootCid: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SubmissionType'
+       *   display name: 'SchemeEntryId'
        */
-      submissionType: $PropertyDef<'string', 'nullable', 'single'>;
+      schemeEntryId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'StorageBackend'
+       */
+      storageBackend: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -252,22 +250,28 @@ export interface RegulatorySubmission extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'VerifiedAt'
+       */
+      verifiedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
     };
-    rid: 'ri.RegulatorySubmission';
+    rid: 'ri.RegulatoryTrackerReceipt';
     status: 'ACTIVE';
-    titleProperty: 'entityId';
+    titleProperty: 'receiptId';
     type: 'object';
     visibility: undefined;
   };
 }
 
-export const RegulatorySubmission = {
+export const RegulatoryTrackerReceipt = {
   type: 'object',
-  apiName: 'RegulatorySubmission',
+  apiName: 'RegulatoryTrackerReceipt',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'entityId',
+  primaryKeyApiName: 'receiptId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.RegulatorySubmission',
+    rid: 'ri.RegulatoryTrackerReceipt',
   },
-} satisfies RegulatorySubmission & { internalDoNotUseMetadata: { rid: string } } as RegulatorySubmission;
+} satisfies RegulatoryTrackerReceipt & { internalDoNotUseMetadata: { rid: string } } as RegulatoryTrackerReceipt;
